@@ -1,4 +1,4 @@
-// iTunes Search API クライアント
+import { tokenize, parseQuery, getItunesQueryStrings, evaluateAST } from '../utils/searchParser';
 
 const ITUNES_BASE = '/api/itunes/search';
 
@@ -12,42 +12,48 @@ export async function searchSongs(rawTerm, limit = 50) {
     let term = rawTerm.replace(/　/g, ' ').trim();
     if (!term) return [];
 
+    const tokens = tokenize(term);
+    const ast = parseQuery(tokens);
+    const queries = getItunesQueryStrings(ast);
+
+    if (queries.length === 0) return [];
+
     const allSongs = [];
     const seenIds = new Set();
 
-    // 1. まず通常の「曲」検索と「アルバム」検索を並列で実行
-    const [songResults, albumResults] = await Promise.all([
-        performSearch(term, 'song', Math.max(15, limit)),
-        performSearch(term, 'album', 3) // コンピレーションアルバムなどを拾うため上位3件を取得
-    ]);
+    // 全ての OR 条件のクエリを並列で検索
+    const searchPromises = queries.map(async (q) => {
+        const [songResults, albumResults] = await Promise.all([
+            performSearch(q, 'song', Math.max(15, limit)),
+            performSearch(q, 'album', 3)
+        ]);
 
-    // 通常検索結果を追加
-    for (const song of songResults) {
-        if (!seenIds.has(song.id)) {
-            seenIds.add(song.id);
-            allSongs.push(song);
-        }
-    }
+        let results = [...songResults];
 
-    // 十分な曲数がすでに集まっていれば終了
-    if (allSongs.length >= limit) {
-        return allSongs.slice(0, limit);
-    }
-
-    // 2. アルバムが見つかった場合、そのアルバム内の全楽曲を取得 (柔軟な検索のキモ)
-    if (albumResults.length > 0) {
-        const albumIds = albumResults.map(a => a.collectionId).filter(Boolean);
-        if (albumIds.length > 0) {
-            try {
-                const lookupSongs = await fetchSongsFromAlbums(albumIds);
-                for (const song of lookupSongs) {
-                    if (!seenIds.has(song.id)) {
-                        seenIds.add(song.id);
-                        allSongs.push(song);
-                    }
+        if (albumResults.length > 0) {
+            const albumIds = albumResults.map(a => a.collectionId).filter(Boolean);
+            if (albumIds.length > 0) {
+                try {
+                    const lookupSongs = await fetchSongsFromAlbums(albumIds);
+                    results = [...results, ...lookupSongs];
+                } catch (e) {
+                    console.warn('Failed to lookup album tracks:', e);
                 }
-            } catch (e) {
-                console.warn('Failed to lookup album tracks:', e);
+            }
+        }
+        return results;
+    });
+
+    const resultsArray = await Promise.all(searchPromises);
+
+    for (const results of resultsArray) {
+        for (const song of results) {
+            if (!seenIds.has(song.id)) {
+                seenIds.add(song.id);
+                // ここで AST を使って NOT や AND、完全一致などの厳密なフィルタリングを行う
+                if (evaluateAST(ast, song)) {
+                    allSongs.push(song);
+                }
             }
         }
     }
