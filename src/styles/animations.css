@@ -1,0 +1,198 @@
+/* === Card Entrance === */
+@keyframes cardEntrance {
+    from {
+        opacity: 0;
+        transform: scale(0.8) translateY(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* === Card Exit Left (Like) === */
+@keyframes cardExitLeft {
+    to {
+        opacity: 0;
+        transform: translateX(-120%) rotate(-20deg);
+    }
+}
+
+/* === Card Exit Right (Nope) === */
+@keyframes cardExitRight {
+    to {
+        opacity: 0;
+        transform: translateX(120%) rotate(20deg);
+    }
+}
+
+/* === Pulse Glow === */
+@keyframes pulseGlow {
+
+    0%,
+    100% {
+        box-shadow: 0 0 20px var(--color-primary-glow);
+    }
+
+    50% {
+        box-shadow: 0 0 40px var(--color-primary-glow), 0 0 60px var(--color-accent-pink-glow);
+    }
+}
+
+/* === Float === */
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+/* === Shimmer === */
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+/* === Fade In === */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* === Fade In Up === */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* === Scale In === */
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* === Spin === */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* === Like Stamp === */
+@keyframes likeStamp {
+    0% {
+        opacity: 0;
+        transform: scale(2) rotate(-15deg);
+    }
+
+    60% {
+        opacity: 1;
+        transform: scale(0.9) rotate(-15deg);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(-15deg);
+    }
+}
+
+/* === Nope Stamp === */
+@keyframes nopeStamp {
+    0% {
+        opacity: 0;
+        transform: scale(2) rotate(15deg);
+    }
+
+    60% {
+        opacity: 1;
+        transform: scale(0.9) rotate(15deg);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(15deg);
+    }
+}
+
+/* === Slide In From Bottom === */
+@keyframes slideInBottom {
+    from {
+        opacity: 0;
+        transform: translateY(100%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* === Background Drift === */
+@keyframes bgDrift {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+/* === Heart Beat === */
+@keyframes heartBeat {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    15% {
+        transform: scale(1.3);
+    }
+
+    30% {
+        transform: scale(1);
+    }
+
+    45% {
+        transform: scale(1.15);
+    }
+
+    60% {
+        transform: scale(1);
+    }
+}
